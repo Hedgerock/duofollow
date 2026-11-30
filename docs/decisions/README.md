@@ -20,3 +20,4 @@
 - [ADR-0016. Общая логика и браузерные адаптеры](records/0016-browser-core-and-adapters.md) — Accepted.
 
 - [ADR-0017. Сборка Firefox и канал через content script](records/0017-firefox-bridge-and-build.md) — Accepted.
+- [ADR-0018. Обязательные проверки перед публикацией GitHub Pages](records/0018-pages-required-checks.md) — Accepted.

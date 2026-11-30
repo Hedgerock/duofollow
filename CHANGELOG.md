@@ -2,9 +2,11 @@
 
 ## Unreleased
 
+- GitHub Pages now requires successful quality and Chromium/Linux, Edge/Windows, and Firefox/Linux checks from the same commit. Reusable workflows preserve PR and manual checks; only the publishing job receives Pages and OIDC write permissions. Contract tests cover blocking results, concurrency, branch restrictions, and artifact selection on retries. Remote acceptance remains pending a new GitHub Actions run.
+
 - Documented a performance-first continuation plan: real-React regression checks and baseline measurements, notification state isolation, and Workspace decomposition. The implementation and before/after validation remain planned work.
 
-- GitHub Pages upload and deployment use the same artifact name scoped to the workflow run and attempt, so a retry does not select an earlier attempt's artifact.
+- GitHub Pages builds produce an artifact name scoped to the run and build attempt. Deployment consumes the successful build's output, including when only deployment is retried.
 
 - The maintainer reported successful manual checks in Firefox 161.0 on Windows 11 on November 26, 2026, including connection, comparison, privacy-page return, native select cancellation/selection, and keyboard-only tooltip behavior. No defects were observed in that run.
 

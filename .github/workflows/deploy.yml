@@ -5,32 +5,40 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  quality:
+    name: Code checks
+    uses: ./.github/workflows/quality-checks.yml
+  browsers:
+    name: Browser checks
+    uses: ./.github/workflows/browser-tests.yml
+  build:
+    name: Build Pages artifact
+    needs: [quality, browsers]
+    if: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          needs.quality.result == 'success' &&
+          needs.browsers.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm run lint
-      - run: npm test
       - name: Build Connector
         run: npm --prefix extension run build
-      - name: Check formatting
-        run: npm run format:check
       - name: Build for GitHub Pages
         env:
           VITE_DUOFOLLOW_EXTENSION_ID: ${{ vars.VITE_DUOFOLLOW_EXTENSION_ID }}
@@ -41,12 +49,30 @@ jobs:
             exit 1
           fi
           npm run build
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: dist
+  deploy:
+    name: Publish Pages
+    needs: [quality, browsers, build]
+    if: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          needs.quality.result == 'success' &&
+          needs.browsers.result == 'success' &&
+          needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+          artifact_name: ${{ needs.build.outputs.artifact_name }}

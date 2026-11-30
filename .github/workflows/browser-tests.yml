@@ -3,12 +3,13 @@ name: Browser tests
 on:
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: browser-tests-${{ github.ref }}
+  group: browser-tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
