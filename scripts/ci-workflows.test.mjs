@@ -120,6 +120,7 @@ describe('mandatory Pages checks', () => {
     expect(Object.keys(browsers.jobs)).toEqual(['browser', 'edge', 'firefox']);
     const commands = (id) => browsers.jobs[id].steps.map((step) => step.run).filter(Boolean);
     expect(commands('browser')).toContain('npm run test:browser:docker');
+    expect(commands('browser')).toContain('npm run test:performance:render:docker');
     expect(commands('edge')).toContain('npm run test:edge');
     expect(commands('firefox')).toEqual(
       expect.arrayContaining([

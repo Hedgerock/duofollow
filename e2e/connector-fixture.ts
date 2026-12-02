@@ -157,7 +157,8 @@ export async function openComparison(
                   );
                   return;
                 case 'GET_FOLLOWING_SUMMARY': {
-                  const result = response;
+                  // Native extension messages deliver a separate object graph for each response.
+                  const result = structuredClone(response);
                   if (hasCompared && refreshGate) void refreshGate.then(() => reply(result));
                   else reply(result);
                   hasCompared = true;

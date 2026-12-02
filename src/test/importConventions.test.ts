@@ -55,4 +55,26 @@ describe('import conventions', () => {
       'no-restricted-syntax',
     ]);
   });
+
+  it('allows only the two exact Vite bootstrap paths before its alias resolver exists', async () => {
+    for (const [filePath, allowed] of [
+      ['vite.config.ts', './scripts/performance-instrumentation'],
+      ['scripts/performance-instrumentation.ts', './performance-identity'],
+    ]) {
+      const [valid] = await eslint.lintText(
+        `import { probe } from '${allowed}'; export { probe };`,
+        { filePath },
+      );
+      expect(valid.messages).toEqual([]);
+      for (const forbidden of ['./unrelated', '../performance-identity', allowed + '.ts']) {
+        const [invalid] = await eslint.lintText(
+          `import { probe } from '${forbidden}'; export { probe };`,
+          { filePath },
+        );
+        expect(invalid.messages.some(({ ruleId }) => ruleId === 'no-restricted-imports')).toBe(
+          true,
+        );
+      }
+    }
+  });
 });

@@ -8,6 +8,7 @@ export default [
   {
     ignores: [
       '**/dist/**',
+      '**/dist-performance/**',
       '**/dist-firefox/**',
       'web-ext-artifacts/**',
       'firefox-test-results/**',
@@ -70,6 +71,31 @@ export default [
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
+  // Vite bundles its config before the @duofollow resolver exists. Limit bootstrap imports
+  // to these exact extensionless paths; application and test imports retain the alias policy.
+  ...[
+    ['vite.config.ts', '^\\./scripts/performance-instrumentation$'],
+    ['scripts/performance-instrumentation.ts', '^\\./performance-identity$'],
+  ].map(([file, allowed]) => ({
+    files: [file],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: `(?!(?:${allowed}))^\\.{1,2}(/|$)`,
+              message: 'Only the explicit Vite bootstrap import can be relative.',
+            },
+            {
+              regex: '^@duofollow/.*\\.[cm]?[jt]sx?$',
+              message: 'Omit the source extension from a @duofollow/ module import.',
+            },
+          ],
+        },
+      ],
+    },
+  })),
   {
     files: ['src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },

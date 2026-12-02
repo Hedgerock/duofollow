@@ -8,6 +8,7 @@ beforeEach(() => {
   vi.stubEnv('CI', '');
   vi.stubEnv('DUOFOLLOW_TEST_WORKERS', '');
   vi.stubEnv('DUOFOLLOW_TEST_PREBUILT', '');
+  vi.stubEnv('DUOFOLLOW_PERF_CPU_RATE', '1');
 });
 
 afterEach(() => vi.unstubAllEnvs());
@@ -59,4 +60,37 @@ describe('browser test scheduling', () => {
     const { default: load } = await import('@duofollow/playwright.load.config');
     expect(load.workers).toBe(1);
   });
+
+  it('isolates performance builds and preserves one worker without traces or retries', async () => {
+    vi.stubEnv('DUOFOLLOW_TEST_WORKERS', '4');
+    const { default: config } = await import('@duofollow/playwright.performance.config');
+    expect(config.workers).toBe(1);
+    expect(config.retries).toBe(0);
+    expect(config.use).toMatchObject({
+      baseURL: 'http://127.0.0.1:4175',
+      trace: 'off',
+      video: 'off',
+      screenshot: 'off',
+    });
+    expect(config.webServer).toMatchObject({
+      command: expect.stringContaining('npm run build:performance &&'),
+      reuseExistingServer: false,
+    });
+    vi.stubEnv('DUOFOLLOW_TEST_PREBUILT', '1');
+    vi.resetModules();
+    const prebuilt = (await import('@duofollow/playwright.performance.config')).default;
+    expect(prebuilt.webServer).toMatchObject({
+      command: 'npm run preview:performance -- --host 127.0.0.1 --port 4175 --strictPort',
+    });
+  });
+
+  it.each(['0', '2', 'Infinity', 'fast'])(
+    'rejects an unsupported CPU profile %s',
+    async (value) => {
+      vi.stubEnv('DUOFOLLOW_PERF_CPU_RATE', value);
+      await expect(import('@duofollow/playwright.performance.config')).rejects.toThrow(
+        'must be 1, 4 or 6',
+      );
+    },
+  );
 });

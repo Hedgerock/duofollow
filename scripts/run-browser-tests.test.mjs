@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { runBrowserTests } from '@duofollow/scripts/run-browser-tests';
+import { resourceReportPath, runBrowserTests } from '@duofollow/scripts/run-browser-tests';
 
 vi.mock('node:child_process', () => ({ spawnSync: vi.fn() }));
 vi.mock('node:console', () => ({ error: vi.fn(), log: vi.fn() }));
@@ -76,5 +76,18 @@ describe('browser container runner', () => {
     spawnSync.mockReturnValue({ status: null, error: new Error('launch failed') });
     expect(runBrowserTests([])).toBe(1);
     expect(error).toHaveBeenCalledWith('launch failed');
+  });
+});
+
+describe('container resource reports', () => {
+  it('preserves the integration report when real-React checks run in another container', () => {
+    const standard = resourceReportPath([]);
+    expect(standard).toBe('test-results/container-resources.json');
+    for (const args of [
+      ['--config=playwright.performance.config.ts'],
+      ['--config', 'playwright.performance.config.ts', '--project=render'],
+    ])
+      expect(resourceReportPath(args)).toBe('test-results/performance-container-resources.json');
+    expect(resourceReportPath(['--config=playwright.load.config.ts'])).toBe(standard);
   });
 });

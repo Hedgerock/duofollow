@@ -17,19 +17,26 @@ jobs:
     name: Playwright Chromium
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      DUOFOLLOW_PERF_SOURCE_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Run integration and visual tests
         run: npm run test:browser:docker
+      - name: Check real React render invariants
+        run: npm run test:performance:render:docker
       - name: Upload container resource report
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: browser-container-resources
           overwrite: true
-          path: test-results/container-resources.json
+          path: |
+            test-results/container-resources.json
+            test-results/performance-container-resources.json
+            test-results/performance-report.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Upload browser failure artifacts

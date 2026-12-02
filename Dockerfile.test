@@ -20,7 +20,10 @@ COPY access ./access
 COPY settings ./settings
 COPY scripts ./scripts
 
+ARG DUOFOLLOW_PERF_SOURCE_COMMIT=""
+ENV DUOFOLLOW_PERF_SOURCE_COMMIT=$DUOFOLLOW_PERF_SOURCE_COMMIT
+
 # Compilation finishes before any browser worker starts.
-RUN npm run build && npm --prefix extension run build \
+RUN npm run build && npm run build:performance && npm --prefix extension run build \
     && mkdir -p test-results e2e/snapshots
 ENV DUOFOLLOW_TEST_PREBUILT=1

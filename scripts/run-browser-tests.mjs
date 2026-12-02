@@ -20,6 +20,17 @@ function readBytes(paths) {
   return null;
 }
 
+export function resourceReportPath(args) {
+  const performanceRun = args.some(
+    (value, index) =>
+      value === '--config=playwright.performance.config.ts' ||
+      (value === '--config' && args[index + 1] === 'playwright.performance.config.ts'),
+  );
+  return performanceRun
+    ? 'test-results/performance-container-resources.json'
+    : 'test-results/container-resources.json';
+}
+
 /** Runs Playwright, preserves failure status, and records container-wide resource usage. */
 export function runBrowserTests(args) {
   const started = performance.now();
@@ -45,7 +56,7 @@ export function runBrowserTests(args) {
     signal: result.signal ?? null,
   };
   mkdirSync('test-results', { recursive: true });
-  writeFileSync('test-results/container-resources.json', JSON.stringify(report, null, 2) + '\n');
+  writeFileSync(resourceReportPath(args), JSON.stringify(report, null, 2) + '\n');
   log('Browser test resources', JSON.stringify(report));
   if (result.error) error(result.error.message);
   return exitCode;

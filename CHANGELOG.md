@@ -2,9 +2,15 @@
 
 ## Unreleased
 
+- Fixed performance build identity to include styles, HTML and static assets, including binary font data. Fingerprint scheme 2 excludes mounted snapshots and private environment files and rejects older prebuilt manifests. Historical baseline samples retain their original fingerprint scheme.
+
+- Added a dedicated production-React performance build, eight render regression checks and a one-worker baseline collector for 1,000 and 10,000 synthetic profiles. Reports separate warmup from five measured runs and record source identity, environment, browser-side latency, derived work, rAF intervals and post-GC resources. The short render project runs in Chromium CI; full timing runs and device acceptance remain separate.
+- Release builds keep the diagnostic hooks disabled. Docker preserves separate resource reports for the normal and diagnostic test containers. Notification state isolation and Workspace decomposition remain planned work.
+- Recorded two CPU-1 baseline sessions on a Windows host with synthetic initials-only profiles. The report preserves raw samples, observed resource deltas and provisional comparison budgets; other devices, avatar workloads and CPU profiles require separate acceptance.
+
 - GitHub Pages now requires successful quality and Chromium/Linux, Edge/Windows, and Firefox/Linux checks from the same commit. Reusable workflows preserve PR and manual checks; only the publishing job receives Pages and OIDC write permissions. Contract tests cover blocking results, concurrency, branch restrictions, and artifact selection on retries. Remote acceptance remains pending a new GitHub Actions run.
 
-- Documented a performance-first continuation plan: real-React regression checks and baseline measurements, notification state isolation, and Workspace decomposition. The implementation and before/after validation remain planned work.
+- Documented a performance-first continuation plan. Baseline infrastructure and real-React checks are implemented; notification state isolation, Workspace decomposition and their before/after validation remain planned work.
 
 - GitHub Pages builds produce an artifact name scoped to the run and build attempt. Deployment consumes the successful build's output, including when only deployment is retried.
 

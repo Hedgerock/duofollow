@@ -21,3 +21,4 @@
 
 - [ADR-0017. Сборка Firefox и канал через content script](records/0017-firefox-bridge-and-build.md) — Accepted.
 - [ADR-0018. Обязательные проверки перед публикацией GitHub Pages](records/0018-pages-required-checks.md) — Accepted.
+- [ADR-0019. Исходные замеры и проверки обновлений React](records/0019-performance-baseline-and-render-contracts.md) — Accepted.

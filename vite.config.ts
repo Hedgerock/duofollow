@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { performanceInstrumentation } from './scripts/performance-instrumentation';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -11,6 +12,7 @@ const avatarOrigins: string[] = JSON.parse(
 
 export default defineConfig({
   plugins: [
+    performanceInstrumentation(),
     react(),
     {
       name: 'duofollow-image-sources',
