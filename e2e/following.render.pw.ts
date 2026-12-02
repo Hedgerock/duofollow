@@ -13,8 +13,18 @@ import {
 import type { Page } from 'playwright/test';
 
 const derivations = ['derive:viewUsers', 'derive:orderedUsers', 'derive:visibleFollowing'];
-function expectNoListWork(changes: Record<string, number>) {
-  for (const name of [...derivations, 'VirtualFollowingList', 'FollowingRow'])
+function expectNotificationIsolation(changes: Record<string, number>) {
+  for (const name of [
+    ...derivations,
+    'VirtualFollowingList',
+    'FollowingRow',
+    'SiteLayout',
+    'SiteLayoutContent',
+    'App',
+    'Workspace',
+    'SiteHeader',
+    'SettingsPage',
+  ])
     expect(changes[name] ?? 0, name).toBe(0);
 }
 async function comparisons(page: Page) {
@@ -35,7 +45,11 @@ for (const profileCount of [1_000, 10_000]) {
       await action();
       await frames(page);
       const changes = delta(before, await counters(page));
-      expectNoListWork(changes);
+      expectNotificationIsolation(changes);
+      if (name !== 'css-progress') {
+        expect(changes.NotificationProvider).toBeGreaterThan(0);
+        expect(changes.WorkspaceNotifications).toBeGreaterThan(0);
+      }
       expect(await page.locator('[data-following-id]').count()).toBeLessThanOrEqual(24);
       expect(await comparisons(page)).toBe(1);
       records.push({ name, changes });
@@ -127,11 +141,13 @@ for (const profileCount of [1_000, 10_000]) {
       Math.abs((await list.evaluate((element) => element.scrollTop)) - position),
     ).toBeLessThanOrEqual(1);
     await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await frames(page);
     const settingsBefore = await counters(page);
     await notify(page, 'Settings invariant');
     await frames(page);
     const settingsChanges = delta(settingsBefore, await counters(page));
-    for (const name of derivations) expect(settingsChanges[name] ?? 0).toBe(0);
+    expectNotificationIsolation(settingsChanges);
+    expect(settingsChanges.NotificationProvider).toBeGreaterThan(0);
     await page.getByRole('link', { name: 'Back to comparison', exact: true }).click();
     await expect(search).toHaveValue('profile');
     await expect(sort).toHaveValue('name-desc');
@@ -163,6 +179,8 @@ for (const profileCount of [1_000, 10_000]) {
       await installProbe(page);
       await openComparison(page, { profileCount, activeAccount: true, holdRefresh: true });
       await verifyProbe(page);
+      await notify(page, 'Old account notice');
+      await expect(page.locator('.toast')).toContainText('Old account notice');
       await page.evaluate((transition) => {
         const runtime = Reflect.get(window, 'chrome').runtime;
         const send = runtime.sendMessage.bind(runtime);
@@ -189,6 +207,7 @@ for (const profileCount of [1_000, 10_000]) {
       }, transition);
       await expect(page.locator('[data-following-id]')).toHaveCount(0);
       await expect(page.locator('.topbar-profile')).toHaveCount(0);
+      await expect(page.locator('.toast', { hasText: 'Old account notice' })).toHaveCount(0);
       if (transition === 'switch') {
         await expect(page.locator('.connected-account-profile')).toContainText('@changed_account');
         await expect(page.locator('.comparison-results')).toHaveAttribute('aria-busy', 'true');

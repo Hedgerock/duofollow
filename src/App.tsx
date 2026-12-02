@@ -12,7 +12,7 @@ import { FollowingCount } from '@duofollow/src/following/FollowingCount';
 import { getDuolingoProfileUrl } from '@duofollow/src/following/profiles';
 import { RelationshipLegend } from '@duofollow/src/following/RelationshipLegend';
 import { FOLLOWING_ROW_HEIGHT } from '@duofollow/src/following/useFollowingViewport';
-import { NotificationViewport } from '@duofollow/src/notifications';
+import { WorkspaceNotifications } from '@duofollow/src/notifications';
 import { ProfileAvatar } from '@duofollow/src/ProfileAvatar';
 import { LanguageSelect, SiteContent, SiteHeader } from '@duofollow/src/SiteLayout';
 import { Tooltip } from '@duofollow/src/Tooltip';
@@ -56,8 +56,6 @@ export function Workspace({
     setDismissedRevision,
     isReady,
     issue,
-    notifications,
-    dismiss,
     clearNotifications,
     accountUsername,
     connectedAccount,
@@ -433,11 +431,7 @@ export function Workspace({
           languageControl={languageControl}
         />
       )}
-      <NotificationViewport
-        notifications={notifications}
-        dismiss={dismiss}
-        messages={messages.notifications}
-      />
+      <WorkspaceNotifications messages={messages.notifications} />
     </>
   );
 }

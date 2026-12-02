@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react
 import { locales, matchLocale, privacyPath } from '@duofollow/extension/src/locales';
 import { ComparisonLink } from '@duofollow/src/ComparisonLink';
 import { useWorkspace } from '@duofollow/src/following/useWorkspace';
+import { NotificationProvider } from '@duofollow/src/notifications';
 import { ThemeToggle } from '@duofollow/src/ThemeToggle';
 import { Tooltip } from '@duofollow/src/Tooltip';
 import { TooltipProvider } from '@duofollow/src/TooltipProvider';
@@ -119,6 +120,14 @@ export function SiteContent({ label, children }: { label: string; children: Reac
  * ```
  */
 export function SiteLayout() {
+  return (
+    <NotificationProvider>
+      <SiteLayoutContent />
+    </NotificationProvider>
+  );
+}
+
+function SiteLayoutContent() {
   const privacyMatch = useMatch('/privacy/:language?');
   const accessMatch = useMatch('/access');
   const settingsMatch = useMatch('/settings');

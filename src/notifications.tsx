@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import type { Messages } from '@duofollow/src/i18n/messages';
 
@@ -55,6 +64,49 @@ export function useNotifications() {
   }, []);
 
   return { visible: queue.slice(0, VISIBLE_LIMIT), notify, dismiss, dismissGroup, clear };
+}
+
+export type NotificationActions = Pick<
+  ReturnType<typeof useNotifications>,
+  'notify' | 'dismiss' | 'dismissGroup' | 'clear'
+>;
+
+const NotificationActionsContext = createContext<NotificationActions | null>(null);
+const NotificationQueueContext = createContext<ToastNotification[] | null>(null);
+
+/** Owns the queue without subscribing the shared layout to notification changes. */
+export function NotificationProvider({ children }: { children: ReactNode }) {
+  const { visible, notify, dismiss, dismissGroup, clear } = useNotifications();
+  const actions = useMemo(
+    () => ({ notify, dismiss, dismissGroup, clear }),
+    [notify, dismiss, dismissGroup, clear],
+  );
+
+  return (
+    <NotificationActionsContext.Provider value={actions}>
+      <NotificationQueueContext.Provider value={visible}>
+        {children}
+      </NotificationQueueContext.Provider>
+    </NotificationActionsContext.Provider>
+  );
+}
+
+/** Reads stable actions; it does not subscribe a workflow to the notification queue. */
+export function useNotificationActions() {
+  const actions = useContext(NotificationActionsContext);
+  if (!actions) throw new Error('NotificationProvider is required');
+  return actions;
+}
+
+/** Subscribes only the comparison page's notification viewport to the visible queue. */
+export function WorkspaceNotifications({ messages }: { messages: Messages['notifications'] }) {
+  const notifications = useContext(NotificationQueueContext);
+  const { dismiss } = useNotificationActions();
+  if (!notifications) throw new Error('NotificationProvider is required');
+
+  return (
+    <NotificationViewport notifications={notifications} dismiss={dismiss} messages={messages} />
+  );
 }
 
 interface ToastProps {

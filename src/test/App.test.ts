@@ -9,7 +9,7 @@ import {
 import { CoverageDetails } from '@duofollow/src/following/CoverageDetails';
 import { RelationshipLegend } from '@duofollow/src/following/RelationshipLegend';
 import { useWorkspace } from '@duofollow/src/following/useWorkspace';
-import { NotificationViewport } from '@duofollow/src/notifications';
+import { useNotifications } from '@duofollow/src/notifications';
 import { ProfileAvatar } from '@duofollow/src/ProfileAvatar';
 import { LanguageSelect, SiteHeader } from '@duofollow/src/SiteLayout';
 import {
@@ -33,6 +33,7 @@ import type {
   AccessChange,
   ConnectorConnection,
 } from '@duofollow/src/api/extension/DuoFollowConnector';
+import type { NotificationActions } from '@duofollow/src/notifications';
 
 const { getConnectionStatus, getFollowingSummary, getQuickUnfollowPreference, unfollow } =
   vi.hoisted(() => ({
@@ -45,6 +46,12 @@ const { getConnectionStatus, getFollowingSummary, getQuickUnfollowPreference, un
   }));
 let onAccessChanged: (change: AccessChange) => void;
 let onQuickUnfollowChanged: (enabled: boolean) => void;
+let notificationActions: NotificationActions;
+
+vi.mock('@duofollow/src/notifications', async (original) => ({
+  ...(await original<typeof import('@duofollow/src/notifications')>()),
+  useNotificationActions: () => notificationActions,
+}));
 
 vi.mock('@duofollow/src/api/extension/DuoFollowConnector', () => ({
   DuoFollowConnector: class {
@@ -123,8 +130,11 @@ function mountApp(saved?: string, blockStorage = false, browserLanguage = 'ru-RU
     removeEventListener: visibilityEvents.removeEventListener.bind(visibilityEvents),
   });
   const renderer = createRenderer();
-  const render = (strict = false) =>
-    renderer.render(
+  const queue = createRenderer();
+  const render = (strict = false) => {
+    // Separate owners match the provider boundary; nested harness renders share a global frame.
+    notificationActions = queue.render(useNotifications);
+    return renderer.render(
       () => {
         const site = useSitePreferences();
         const workspace = useWorkspace(site.locale, workspaceVisible);
@@ -132,8 +142,11 @@ function mountApp(saved?: string, blockStorage = false, browserLanguage = 'ru-RU
       },
       { strict },
     );
-  const notifications = () =>
-    findElement(render(), (node) => node.type === NotificationViewport).props.notifications;
+  };
+  const notifications = () => {
+    render();
+    return queue.render(useNotifications).visible;
+  };
   return {
     renderer,
     render,

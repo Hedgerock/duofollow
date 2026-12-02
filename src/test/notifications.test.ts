@@ -47,6 +47,41 @@ describe('notifications', () => {
     expect(state().visible).toEqual([current]);
   });
 
+  it('keeps actions stable across queue mutations and clears queued messages', () => {
+    const renderer = createRenderer();
+    const state = () => renderer.render(useNotifications);
+    const initial = state();
+    for (let index = 0; index < 5; index++) initial.notify({ kind: 'info', title: `${index}` });
+    state().dismiss(state().visible[0].id);
+    state().dismissGroup('comparison', ['success']);
+    const changed = state();
+    for (const action of ['notify', 'dismiss', 'dismissGroup', 'clear'] as const)
+      expect(changed[action]).toBe(initial[action]);
+    changed.clear();
+    expect(state().visible).toEqual([]);
+    state().notify({ kind: 'info', title: 'New session' });
+    const current = state().visible[0];
+    state().dismiss(current.id);
+    expect(state().visible).toEqual([]);
+  });
+
+  it('removes only the selected comparison kinds without clearing errors or other groups', () => {
+    const renderer = createRenderer();
+    const state = () => renderer.render(useNotifications);
+    state().notify({ kind: 'success', title: 'Compared', group: 'comparison' });
+    state().notify({ kind: 'info', title: 'Other info', group: 'other' });
+    state().notify({ kind: 'error', title: 'Write failed', group: 'unfollow' });
+    state().dismissGroup('comparison', ['info', 'success']);
+    expect(state().visible.map((item) => item.title)).toEqual(['Other info', 'Write failed']);
+    state().notify({ kind: 'error', title: 'Compare failed', group: 'comparison' });
+    state().dismissGroup('comparison', ['info', 'success']);
+    expect(state().visible.map((item) => item.title)).toEqual([
+      'Other info',
+      'Write failed',
+      'Compare failed',
+    ]);
+  });
+
   function mountToast(kind: 'info' | 'success' | 'error' = 'success') {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
     vi.stubGlobal('window', { setTimeout, clearTimeout });

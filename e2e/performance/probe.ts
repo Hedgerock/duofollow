@@ -76,6 +76,9 @@ export async function verifyProbe(page: Page) {
   const build = await verifyBuild(page);
   const counts = await counters(page);
   for (const name of [
+    'SiteLayoutContent',
+    'NotificationProvider',
+    'WorkspaceNotifications',
     'Workspace',
     'SiteHeader',
     'VirtualFollowingList',
@@ -107,12 +110,19 @@ export async function frames(page: Page) {
   );
 }
 
-export function notify(page: Page, title: string) {
-  return page.evaluate((title) => {
-    const controls = window.__duofollowPerformance.notifications;
-    if (!controls) throw new Error('Missing notification probe controls');
-    controls.notify({ kind: 'info', title });
-  }, title);
+export function notify(
+  page: Page,
+  title: string,
+  input: Partial<Omit<NotificationInput, 'title'>> = {},
+) {
+  return page.evaluate(
+    ({ title, input }) => {
+      const controls = window.__duofollowPerformance.notifications;
+      if (!controls) throw new Error('Missing notification probe controls');
+      controls.notify({ kind: 'info', ...input, title });
+    },
+    { title, input },
+  );
 }
 
 export async function runEnvironment(page: Page, browser: Browser, cpuRate: number) {

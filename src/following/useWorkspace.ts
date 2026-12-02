@@ -5,7 +5,7 @@ import { DuoFollowConnector } from '@duofollow/src/api/extension/DuoFollowConnec
 import { useConnectorStatus } from '@duofollow/src/connection/useConnectorStatus';
 import { useFollowingComparison } from '@duofollow/src/following/useFollowingComparison';
 import { useUnfollow } from '@duofollow/src/following/useUnfollow';
-import { useNotifications } from '@duofollow/src/notifications';
+import { useNotificationActions } from '@duofollow/src/notifications';
 
 import type { Locale } from '@duofollow/extension/src/locales';
 
@@ -33,13 +33,7 @@ export function useWorkspace(locale: Locale, workspaceVisible: boolean) {
   const [dismissedRevision, setDismissedRevision] = useState<number | null>(null);
   const isReady = status === 'ready';
   const issue = status === 'checking' || status === 'ready' ? null : status;
-  const {
-    visible: notifications,
-    notify,
-    dismiss,
-    dismissGroup,
-    clear: clearNotifications,
-  } = useNotifications();
+  const { notify, dismissGroup, clear: clearNotifications } = useNotificationActions();
   const {
     activity,
     accountUsername,
@@ -128,8 +122,6 @@ export function useWorkspace(locale: Locale, workspaceVisible: boolean) {
     setDismissedRevision,
     isReady,
     issue,
-    notifications,
-    dismiss,
     clearNotifications,
     accountUsername,
     setAccountUsername,

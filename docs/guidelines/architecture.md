@@ -4,9 +4,19 @@
 
 [![Карта зависимостей сайта DuoFollow, расширения и API Duolingo](../diagrams/module-dependencies.svg)](../diagrams/module-dependencies.svg)
 
-[`SiteLayout`](../../src/SiteLayout.tsx) держит настройки сайта и рабочее состояние через `useWorkspace`.
+[`SiteLayout`](../../src/SiteLayout.tsx) размещает NotificationProvider над SiteLayoutContent.
+Внутренний макет держит настройки сайта и рабочее состояние через `useWorkspace`.
 React Router передаёт это состояние маршрутам через `Outlet`. Главная отображает его в `Workspace`.
 Виртуальный список отдельно управляет видимыми строками и прокруткой.
+
+[![Очередь уведомлений, стабильные действия и отдельная подписка представления](../diagrams/notification-state.svg)](../diagrams/notification-state.svg)
+
+[`NotificationProvider`](../../src/notifications.tsx) владеет очередью в локальном состоянии React.
+Контекст действий передаёт стабильные notify, dismiss, dismissGroup и clear. Контекст очереди
+читает только WorkspaceNotifications, который выводит NotificationViewport на странице сравнения.
+useWorkspace получает действия без подписки на очередь. Таймер, наведение и фокус принадлежат Toast.
+Провайдер сохраняет children при собственном обновлении и не добавляет DOM-обёрток.
+[ADR-0020](../decisions/records/0020-notification-state-isolation.md).
 
 [`useWorkspace`](../../src/following/useWorkspace.ts) связывает проверку подключения, сравнение, отписку и уведомления.
 Эти сценарии обращаются к [`DuoFollowConnector`](../../src/api/extension/DuoFollowConnector.ts), который отправляет
@@ -60,10 +70,12 @@ Firefox реализует тот же контракт через отдель�
 глобальное хранилище для одной рабочей области не требуется.
 
 Ревизия рендеров от 26 ноября 2026 года подтвердила сохранение мемоизации списка при уведомлениях.
-Обновления очереди повторно вызывают общий макет, шапку и небольшие секции; вычисления списка
-при этом не перезапускаются. [Методика и результат](../reviews/2026-11-26-render-isolation.md).
-План следующего этапа включает проверки на настоящем React, изоляцию состояния уведомлений
-и разделение представления Workspace. Эти изменения ещё не реализованы.
+В том исходном состоянии обновления очереди повторно вызывали общий макет, шапку и небольшие секции;
+вычисления списка не перезапускались. [Исторический результат](../reviews/2026-11-26-render-isolation.md).
+Диагностическая сборка теперь проверяет настоящий React. Изоляция очереди исключает вызовы
+SiteLayoutContent, App, Workspace, SiteHeader и SettingsPage при обновлении уведомлений.
+[Сравнение до/после](../reviews/2026-12-02-notification-isolation.md) сопоставляет прежний SiteLayout
+с новым SiteLayoutContent. Разделение остальных секций Workspace остаётся следующим этапом.
 [Критерии изменения границ состояния](performance.md).
 
 `core/duolingo.ts` выполняет сетевые вызовы и собирает сравнение. `duolingoPayload.ts` разбирает профиль и страницы

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 920 460" role="img" aria-labelledby="title desc" font-family="system-ui, sans-serif">
+  <title id="title">Границы состояния уведомлений DuoFollow</title>
+  <desc id="desc">NotificationProvider владеет очередью. Стабильный контекст действий доступен useWorkspace в SiteLayoutContent. Контекст очереди обновляет только WorkspaceNotifications и NotificationViewport. Workspace размещает область уведомлений. Таймер и пауза находятся в Toast.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path fill="#84bcf3" d="m0 0 10 5-10 5z"/></marker></defs>
+  <rect width="920" height="460" rx="22" fill="#0b1220"/>
+  <g fill="#182436" stroke="#435771" stroke-width="1.5">
+    <rect x="270" y="24" width="380" height="68" rx="12"/>
+    <rect x="30" y="146" width="390" height="68" rx="12"/>
+    <rect x="500" y="146" width="390" height="68" rx="12" fill="#1d3826" stroke="#52844a"/>
+    <rect x="30" y="270" width="390" height="76" rx="12"/>
+    <rect x="500" y="270" width="390" height="76" rx="12"/>
+    <rect x="500" y="390" width="390" height="48" rx="12"/>
+  </g>
+  <g fill="none" stroke="#84bcf3" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M370 92v26H225v28"/>
+    <path d="M550 92v26h145v28"/>
+    <path d="M225 214v56" stroke-dasharray="5 5"/>
+    <path d="M695 214v56"/>
+    <path d="M695 346v44"/>
+    <path d="M420 310h80" stroke-dasharray="5 5"/>
+  </g>
+  <g fill="#e8edf7" font-size="19" font-weight="650" text-anchor="middle">
+    <text x="460" y="51">NotificationProvider</text>
+    <text x="225" y="173">Контекст действий</text>
+    <text x="695" y="173">Контекст видимой очереди</text>
+    <text x="225" y="300">SiteLayoutContent · useWorkspace</text>
+    <text x="695" y="300">WorkspaceNotifications</text>
+    <text x="695" y="420">Toast: таймер · наведение · фокус</text>
+  </g>
+  <g fill="#acbdd3" font-size="15" text-anchor="middle">
+    <text x="460" y="76">Локальная очередь и счётчик ID</text>
+    <text x="225" y="199">notify · dismiss · dismissGroup · clear</text>
+    <text x="695" y="199">Не более трёх видимых сообщений</text>
+    <text x="225" y="245">Стабильные ссылки действий</text>
+    <text x="695" y="245">Обновление очереди</text>
+    <text x="225" y="327">Настройки и сценарии сравнения</text>
+    <text x="695" y="327">NotificationViewport</text>
+    <text x="695" y="375">Состояние отдельного сообщения</text>
+  </g>
+  <g fill="#acbdd3" font-size="14">
+    <text x="30" y="385">Пунктир: доступ к действиям</text>
+    <text x="30" y="406">и размещение области в Workspace.</text>
+    <text x="30" y="432">Очередь не входит в Outlet-контекст.</text>
+  </g>
+</svg>

@@ -5,9 +5,14 @@ import type { Plugin } from 'vite';
 
 const targets: Record<string, string[]> = {
   'src/App.tsx': ['App', 'Workspace'],
-  'src/SiteLayout.tsx': ['SiteLayout', 'SiteHeader'],
+  'src/SiteLayout.tsx': ['SiteLayout', 'SiteLayoutContent', 'SiteHeader'],
   'src/VirtualFollowingList.tsx': ['VirtualFollowingList', 'FollowingRow'],
-  'src/notifications.tsx': ['Toast', 'NotificationViewport'],
+  'src/notifications.tsx': [
+    'NotificationProvider',
+    'WorkspaceNotifications',
+    'Toast',
+    'NotificationViewport',
+  ],
   'src/pages/SettingsPage.tsx': ['SettingsPage'],
 };
 export const performanceLabels = [
