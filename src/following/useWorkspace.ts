@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { createSiteTransport } from '@duofollow/src/api/extension/createSiteTransport';
 import { DuoFollowConnector } from '@duofollow/src/api/extension/DuoFollowConnector';
@@ -114,6 +114,11 @@ export function useWorkspace(locale: Locale, workspaceVisible: boolean) {
     sessionUserId,
   ]);
 
+  const compareAccount = useCallback(
+    () => compareFollowing(account ?? undefined),
+    [account, compareFollowing],
+  );
+
   return {
     status,
     revision,
@@ -125,7 +130,7 @@ export function useWorkspace(locale: Locale, workspaceVisible: boolean) {
     clearNotifications,
     accountUsername,
     setAccountUsername,
-    compareFollowing: () => compareFollowing(account ?? undefined),
+    compareFollowing: compareAccount,
     connectedAccount: account,
     isLoading,
     comparison,

@@ -66,6 +66,13 @@ describe('performance instrumentation boundary', () => {
   it('finds every target in current sources and preserves memo wrappers', () => {
     const files = [
       'src/App.tsx',
+      'src/following/workspace/WorkspaceHeader.tsx',
+      'src/following/workspace/ComparisonHero.tsx',
+      'src/following/workspace/ComparisonStats.tsx',
+      'src/following/workspace/FollowingPanel.tsx',
+      'src/following/workspace/FollowingControls.tsx',
+      'src/following/workspace/WorkspaceDialogs.tsx',
+      'src/following/workspace/ConnectionNotice.tsx',
       'src/SiteLayout.tsx',
       'src/VirtualFollowingList.tsx',
       'src/notifications.tsx',
@@ -81,6 +88,8 @@ describe('performance instrumentation boundary', () => {
         reportDiagnostics: true,
       });
       expect(syntax.diagnostics).toEqual([]);
+      if (name.includes('/workspace/'))
+        expect(result.code).toContain('memo(function ' + name.split('/').at(-1)!.slice(0, -4));
       if (name.includes('VirtualFollowingList')) {
         expect(result.code).toContain('memo(function FollowingRow');
         expect(result.code).toContain('memo(function VirtualFollowingList');

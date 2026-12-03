@@ -5,6 +5,13 @@ import type { Plugin } from 'vite';
 
 const targets: Record<string, string[]> = {
   'src/App.tsx': ['App', 'Workspace'],
+  'src/following/workspace/WorkspaceHeader.tsx': ['WorkspaceHeader'],
+  'src/following/workspace/ComparisonHero.tsx': ['ComparisonHero'],
+  'src/following/workspace/ComparisonStats.tsx': ['ComparisonStats'],
+  'src/following/workspace/FollowingPanel.tsx': ['FollowingPanel'],
+  'src/following/workspace/FollowingControls.tsx': ['FollowingControls'],
+  'src/following/workspace/WorkspaceDialogs.tsx': ['WorkspaceDialogs'],
+  'src/following/workspace/ConnectionNotice.tsx': ['ConnectionNotice'],
   'src/SiteLayout.tsx': ['SiteLayout', 'SiteLayoutContent', 'SiteHeader'],
   'src/VirtualFollowingList.tsx': ['VirtualFollowingList', 'FollowingRow'],
   'src/notifications.tsx': [

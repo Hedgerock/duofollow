@@ -76,6 +76,12 @@ export async function verifyProbe(page: Page) {
   const build = await verifyBuild(page);
   const counts = await counters(page);
   for (const name of [
+    'WorkspaceHeader',
+    'ComparisonHero',
+    'ComparisonStats',
+    'FollowingPanel',
+    'FollowingControls',
+    'WorkspaceDialogs',
     'SiteLayoutContent',
     'NotificationProvider',
     'WorkspaceNotifications',

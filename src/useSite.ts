@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useOutletContext } from 'react-router';
 
 import { useLocale } from '@duofollow/src/i18n/useLocale';
@@ -8,7 +9,13 @@ import type { Locale } from '@duofollow/extension/src/locales';
 import type { WorkspaceState } from '@duofollow/src/following/useWorkspace';
 
 export function useSitePreferences(routeLocale?: Locale) {
-  return { ...useLocale(routeLocale), ...useTheme(), ...useAppearance() };
+  const { locale, messages, changeLocale } = useLocale(routeLocale);
+  const { theme, toggleTheme } = useTheme();
+  const { appearance, updateAppearance } = useAppearance();
+  return useMemo(
+    () => ({ locale, messages, changeLocale, theme, toggleTheme, appearance, updateAppearance }),
+    [locale, messages, changeLocale, theme, toggleTheme, appearance, updateAppearance],
+  );
 }
 
 export type SitePreferences = ReturnType<typeof useSitePreferences>;

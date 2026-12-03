@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 
 import { locales, matchLocale, privacyPath } from '@duofollow/extension/src/locales';
@@ -141,13 +141,17 @@ function SiteLayoutContent() {
   const navigate = useNavigate();
   const preferences = useSitePreferences(routeLocale);
   const workspace = useWorkspace(preferences.locale, workspaceVisible);
-  const site: SitePreferences = {
-    ...preferences,
-    changeLocale(next) {
-      preferences.changeLocale(next);
-      if (privacyMatch) void navigate(`/${privacyPath(next)}`, { replace: true });
-    },
-  };
+  const onPrivacyPage = Boolean(privacyMatch);
+  const site = useMemo<SitePreferences>(
+    () => ({
+      ...preferences,
+      changeLocale(next) {
+        preferences.changeLocale(next);
+        if (onPrivacyPage) void navigate(`/${privacyPath(next)}`, { replace: true });
+      },
+    }),
+    [preferences, onPrivacyPage, navigate],
+  );
   const title = privacyMatch
     ? `DuoFollow — ${site.messages.privacy}`
     : accessMatch

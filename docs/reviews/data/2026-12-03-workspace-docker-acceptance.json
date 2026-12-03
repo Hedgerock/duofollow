@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-03",
+  "source": "Maintainer-supplied Docker stdout; final load artifacts verified in test-results",
+  "reviewedBaseCommit": "3f1b48919846b31943137670df20cd0f03328837",
+  "checkedProjectFiles": 250,
+  "runs": [
+    {
+      "command": "test:browser:docker",
+      "status": "passed",
+      "tests": 63,
+      "testDurationSeconds": 45.7,
+      "resources": {
+        "durationMs": 46670,
+        "peakMemoryBytes": 1949495296,
+        "memoryLimitBytes": 3221225472,
+        "arguments": [],
+        "exitCode": 0,
+        "signal": null
+      }
+    },
+    {
+      "command": "test:performance:render:docker",
+      "status": "passed",
+      "tests": 18,
+      "testDurationSeconds": 24.7,
+      "resources": {
+        "durationMs": 25510,
+        "peakMemoryBytes": 963039232,
+        "memoryLimitBytes": 3221225472,
+        "arguments": ["--config=playwright.performance.config.ts", "--project=render"],
+        "exitCode": 0,
+        "signal": null
+      }
+    },
+    {
+      "command": "test:load:docker",
+      "status": "passed",
+      "tests": 1,
+      "testDurationSeconds": 35.4,
+      "resources": {
+        "durationMs": 36232,
+        "peakMemoryBytes": 802254848,
+        "memoryLimitBytes": 3221225472,
+        "arguments": ["--config=playwright.load.config.ts"],
+        "exitCode": 0,
+        "signal": null
+      }
+    }
+  ],
+  "loadMemory": {
+    "profileCount": 10000,
+    "warmupCycles": 6,
+    "cyclesPerBatch": 10,
+    "peakMountedRows": 16,
+    "samples": [
+      {
+        "usedSize": 10986064,
+        "documents": 2,
+        "nodes": 995,
+        "jsEventListeners": 374
+      },
+      {
+        "usedSize": 11132204,
+        "documents": 2,
+        "nodes": 995,
+        "jsEventListeners": 374
+      },
+      {
+        "usedSize": 11302692,
+        "documents": 2,
+        "nodes": 995,
+        "jsEventListeners": 374
+      },
+      {
+        "usedSize": 11461608,
+        "documents": 2,
+        "nodes": 995,
+        "jsEventListeners": 374
+      },
+      {
+        "usedSize": 11541120,
+        "documents": 2,
+        "nodes": 995,
+        "jsEventListeners": 374
+      }
+    ]
+  },
+  "loadHeapGrowthBytes": 555056,
+  "finalLastRun": {
+    "status": "passed",
+    "failedTests": []
+  }
+}

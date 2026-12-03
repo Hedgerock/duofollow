@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 1000 550" role="img" aria-labelledby="title desc" font-family="system-ui, sans-serif">
+  <title id="title">Секции представления Workspace</title>
+  <desc id="desc">SiteLayoutContent и useWorkspace владеют сценариями и передают данные и действия в Workspace. Workspace размещает memo-секции: шапку, аккаунт, статистику, панель списка, диалоги, сообщение подключения и область уведомлений. Виртуальное окно и фокус остаются в VirtualFollowingList, очередь уведомлений — у NotificationProvider.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#84bcf3" d="m0 0 10 5-10 5z"/></marker></defs>
+  <rect width="1000" height="550" rx="22" fill="#0b1220"/>
+  <g fill="#182436" stroke="#435771" stroke-width="1.5">
+    <rect x="24" y="22" width="264" height="84" rx="12"/>
+    <rect x="24" y="146" width="264" height="84" rx="12"/>
+    <rect x="364" y="22" width="612" height="56" rx="10"/>
+    <rect x="364" y="96" width="612" height="56" rx="10"/>
+    <rect x="364" y="170" width="612" height="56" rx="10"/>
+    <rect x="364" y="244" width="612" height="56" rx="10" fill="#1d3826" stroke="#52844a"/>
+    <rect x="364" y="318" width="612" height="56" rx="10"/>
+    <rect x="364" y="392" width="612" height="56" rx="10"/>
+    <rect x="364" y="466" width="612" height="56" rx="10"/>
+  </g>
+  <g fill="none" stroke="#84bcf3" stroke-width="2">
+    <path d="M156 106v40" marker-end="url(#arrow)"/>
+    <path d="M288 188h40M328 50v444"/>
+    <path d="M328 50h36M328 124h36M328 198h36M328 272h36M328 346h36M328 420h36M328 494h36" marker-end="url(#arrow)"/>
+  </g>
+  <g fill="#e8edf7" font-size="20" font-weight="650">
+    <text x="156" y="55" text-anchor="middle">SiteLayoutContent</text>
+    <text x="156" y="178" text-anchor="middle">Workspace</text>
+    <text x="386" y="46">WorkspaceHeader</text>
+    <text x="386" y="120">ComparisonHero</text>
+    <text x="386" y="194">ComparisonStats</text>
+    <text x="386" y="268">FollowingPanel</text>
+    <text x="386" y="342">WorkspaceDialogs</text>
+    <text x="386" y="416">ConnectionNotice</text>
+    <text x="386" y="490">WorkspaceNotifications</text>
+  </g>
+  <g fill="#acbdd3" font-size="16">
+    <text x="156" y="81" text-anchor="middle">useWorkspace · настройки</text>
+    <text x="156" y="204" text-anchor="middle">Данные и действия → props</text>
+    <text x="386" y="68">Профиль результата, тема, язык и доступ</text>
+    <text x="386" y="142">Аккаунт, обновление и ручная форма</text>
+    <text x="386" y="216">Счётчики и охват сравнения</text>
+    <text x="386" y="290">FollowingControls · VirtualFollowingList</text>
+    <text x="386" y="364">UnfollowDialog · ConnectionDialog</text>
+    <text x="386" y="438">Состояние подключения и открытие подсказки</text>
+    <text x="386" y="512">Отдельная подписка на очередь NotificationProvider</text>
+    <text x="24" y="316">Сценарии и запросы:</text>
+    <text x="24" y="340">useWorkspace в общем макете.</text>
+    <text x="24" y="390">Окно строк и фокус:</text>
+    <text x="24" y="414">VirtualFollowingList.</text>
+    <text x="24" y="464">Границы memo проверяются</text>
+    <text x="24" y="488">настоящим React в браузере.</text>
+  </g>
+</svg>

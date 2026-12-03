@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Tooltip } from '@duofollow/src/Tooltip';
@@ -23,7 +23,7 @@ export function useTheme() {
   const [theme, setTheme] = useState(readTheme);
   const requestedTheme = useRef(theme);
 
-  function toggleTheme() {
+  const toggleTheme = useCallback(() => {
     const next = requestedTheme.current === 'dark' ? 'light' : 'dark';
     requestedTheme.current = next;
 
@@ -52,7 +52,7 @@ export function useTheme() {
     void transition.ready.catch(() => {
       // Браузер может пропустить анимацию, например при быстрых повторных переключениях.
     });
-  }
+  }, []);
 
   return { theme, toggleTheme };
 }

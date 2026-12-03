@@ -9,11 +9,28 @@
 React Router передаёт это состояние маршрутам через `Outlet`. Главная отображает его в `Workspace`.
 Виртуальный список отдельно управляет видимыми строками и прокруткой.
 
+[![Владелец сценариев и секции представления Workspace](../diagrams/workspace-sections.svg)](../diagrams/workspace-sections.svg)
+
+Workspace размещает чистые memo-секции из [src/following/workspace](../../src/following/workspace).
+WorkspaceHeader показывает профиль результата и общие действия. ComparisonHero отвечает за аккаунт
+и форму. ComparisonStats показывает охват и счётчики. FollowingPanel объединяет заголовок,
+FollowingControls и существующий VirtualFollowingList. WorkspaceDialogs размещает диалоги,
+ConnectionNotice сообщает о подключении. Состояние запросов и подтверждений остаётся в useWorkspace;
+позиция, фокус и окно строк остаются в виртуальном списке.
+[ADR-0021](../decisions/records/0021-workspace-presentation-sections.md).
+
+Настройки сайта, модель списка, модель подтверждения и действия сохраняют ссылки до изменения
+их зависимостей. Секции получают явные поля вместо всего WorkspaceState. Memo использует обычное
+сравнение props; пользовательские компараторы не скрывают изменения данных и обработчиков.
+Новая подписка, экземпляр Connector или DOM-обёртка при выделении секций не добавляются.
+
 [![Очередь уведомлений, стабильные действия и отдельная подписка представления](../diagrams/notification-state.svg)](../diagrams/notification-state.svg)
 
 [`NotificationProvider`](../../src/notifications.tsx) владеет очередью в локальном состоянии React.
 Контекст действий передаёт стабильные notify, dismiss, dismissGroup и clear. Контекст очереди
 читает только WorkspaceNotifications, который выводит NotificationViewport на странице сравнения.
+Memo подписчика пропускает неизменные родительские props при фильтрах; обновление контекста
+очереди продолжает достигать подписчика.
 useWorkspace получает действия без подписки на очередь. Таймер, наведение и фокус принадлежат Toast.
 Провайдер сохраняет children при собственном обновлении и не добавляет DOM-обёрток.
 [ADR-0020](../decisions/records/0020-notification-state-isolation.md).
@@ -75,7 +92,8 @@ Firefox реализует тот же контракт через отдель�
 Диагностическая сборка теперь проверяет настоящий React. Изоляция очереди исключает вызовы
 SiteLayoutContent, App, Workspace, SiteHeader и SettingsPage при обновлении уведомлений.
 [Сравнение до/после](../reviews/2026-12-02-notification-isolation.md) сопоставляет прежний SiteLayout
-с новым SiteLayoutContent. Разделение остальных секций Workspace остаётся следующим этапом.
+с новым SiteLayoutContent. [Декомпозиция от 3 декабря](../reviews/2026-12-03-workspace-sections.md)
+сохраняет эту границу и проверяет пропускание вызовов секций при фильтрах и диалогах.
 [Критерии изменения границ состояния](performance.md).
 
 `core/duolingo.ts` выполняет сетевые вызовы и собирает сравнение. `duolingoPayload.ts` разбирает профиль и страницы

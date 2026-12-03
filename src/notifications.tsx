@@ -1,5 +1,6 @@
 import {
   createContext,
+  memo,
   type ReactNode,
   useCallback,
   useContext,
@@ -99,7 +100,11 @@ export function useNotificationActions() {
 }
 
 /** Subscribes only the comparison page's notification viewport to the visible queue. */
-export function WorkspaceNotifications({ messages }: { messages: Messages['notifications'] }) {
+export const WorkspaceNotifications = memo(function WorkspaceNotifications({
+  messages,
+}: {
+  messages: Messages['notifications'];
+}) {
   const notifications = useContext(NotificationQueueContext);
   const { dismiss } = useNotificationActions();
   if (!notifications) throw new Error('NotificationProvider is required');
@@ -107,7 +112,7 @@ export function WorkspaceNotifications({ messages }: { messages: Messages['notif
   return (
     <NotificationViewport notifications={notifications} dismiss={dismiss} messages={messages} />
   );
-}
+});
 
 interface ToastProps {
   notification: ToastNotification;

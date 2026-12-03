@@ -9,6 +9,13 @@ import {
 import { CoverageDetails } from '@duofollow/src/following/CoverageDetails';
 import { RelationshipLegend } from '@duofollow/src/following/RelationshipLegend';
 import { useWorkspace } from '@duofollow/src/following/useWorkspace';
+import { ComparisonHero } from '@duofollow/src/following/workspace/ComparisonHero';
+import { ComparisonStats } from '@duofollow/src/following/workspace/ComparisonStats';
+import { ConnectionNotice } from '@duofollow/src/following/workspace/ConnectionNotice';
+import { FollowingControls } from '@duofollow/src/following/workspace/FollowingControls';
+import { FollowingPanel } from '@duofollow/src/following/workspace/FollowingPanel';
+import { WorkspaceDialogs } from '@duofollow/src/following/workspace/WorkspaceDialogs';
+import { WorkspaceHeader } from '@duofollow/src/following/workspace/WorkspaceHeader';
 import { useNotifications } from '@duofollow/src/notifications';
 import { ProfileAvatar } from '@duofollow/src/ProfileAvatar';
 import { LanguageSelect, SiteHeader } from '@duofollow/src/SiteLayout';
@@ -34,6 +41,31 @@ import type {
   ConnectorConnection,
 } from '@duofollow/src/api/extension/DuoFollowConnector';
 import type { NotificationActions } from '@duofollow/src/notifications';
+import type { ElementNode } from '@duofollow/src/test/reactHarness';
+
+const sections = new Set<unknown>([
+  WorkspaceHeader,
+  ComparisonHero,
+  ComparisonStats,
+  FollowingPanel,
+  FollowingControls,
+  WorkspaceDialogs,
+  ConnectionNotice,
+]);
+
+// Expand only the pure presentation sections; hook-owning leaf components keep their own renderers.
+// This preserves scenario assertions. Real memo boundaries are verified in the browser project.
+function expandSections(tree: unknown): unknown {
+  if (Array.isArray(tree)) return tree.map(expandSections);
+  if (!tree || typeof tree !== 'object' || !('props' in tree)) return tree;
+  const element = tree as ElementNode;
+  if (sections.has(element.type)) return expandSections(renderChild(element));
+  if (!('children' in element.props)) return tree;
+  return {
+    ...element,
+    props: { ...element.props, children: expandSections(element.props.children) },
+  };
+}
 
 const { getConnectionStatus, getFollowingSummary, getQuickUnfollowPreference, unfollow } =
   vi.hoisted(() => ({
@@ -138,7 +170,7 @@ function mountApp(saved?: string, blockStorage = false, browserLanguage = 'ru-RU
       () => {
         const site = useSitePreferences();
         const workspace = useWorkspace(site.locale, workspaceVisible);
-        return Workspace({ site, workspace });
+        return expandSections(Workspace({ site, workspace }));
       },
       { strict },
     );

@@ -179,18 +179,21 @@ export function useFollowingComparison(
     };
   }, [activeAccountId, activity, connector, enabled, locale, notify, request]);
 
-  function compareFollowing(account?: ConnectedDuolingoAccount) {
-    const username = account?.username ?? accountUsername.trim();
-    if (!enabled || !username || activity.current !== null) return;
+  const compareFollowing = useCallback(
+    (account?: ConnectedDuolingoAccount) => {
+      const username = account?.username ?? accountUsername.trim();
+      if (!enabled || !username || activity.current !== null) return;
 
-    const next: ComparisonRequest = {
-      kind: 'comparison',
-      username,
-      sessionUserId: account?.userId,
-    };
-    activity.current = next;
-    setRequest(next);
-  }
+      const next: ComparisonRequest = {
+        kind: 'comparison',
+        username,
+        sessionUserId: account?.userId,
+      };
+      activity.current = next;
+      setRequest(next);
+    },
+    [accountUsername, enabled, activity],
+  );
 
   const resetComparison = useCallback((account?: ConnectedDuolingoAccount) => {
     const next: ComparisonRequest | null = account
@@ -272,16 +275,8 @@ export function useFollowingComparison(
     );
   }, [orderedUsers, searchTerm]);
 
-  return {
-    accountUsername,
-    setAccountUsername,
-    compareFollowing,
-    resetComparison,
-    isLoading: enabled && request !== null,
-    comparison,
-    activity,
-    removeSubscription,
-    followingList: {
+  const followingList = useMemo(
+    () => ({
       activeView,
       setView,
       hasFullView: following !== undefined,
@@ -294,6 +289,34 @@ export function useFollowingComparison(
       setSort,
       searchTerm,
       users: visibleFollowing,
-    },
+    }),
+    [
+      activeView,
+      setView,
+      following,
+      canShowNonMutual,
+      viewUsers.length,
+      search.query,
+      setQuery,
+      search.highlight,
+      sort,
+      setSort,
+      searchTerm,
+      visibleFollowing,
+    ],
+  );
+
+  return {
+    accountUsername,
+    setAccountUsername,
+    compareFollowing,
+    resetComparison,
+    isLoading: enabled && request !== null,
+    comparison,
+    activity,
+    removeSubscription,
+    followingList,
   };
 }
+
+export type FollowingListState = ReturnType<typeof useFollowingComparison>['followingList'];

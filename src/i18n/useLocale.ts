@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { type Locale, matchLocale } from '@duofollow/extension/src/locales';
 import { translations } from '@duofollow/src/i18n/messages';
@@ -28,14 +28,14 @@ export function useLocale(routeLocale?: Locale) {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  function changeLocale(next: Locale) {
+  const changeLocale = useCallback((next: Locale) => {
     setLocale(next);
     try {
       window.localStorage.setItem(languageKey, next);
     } catch {
       // The selection still applies to the current page.
     }
-  }
+  }, []);
 
   return { locale, messages, changeLocale };
 }

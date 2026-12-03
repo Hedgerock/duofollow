@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export const fontSizes = { standard: 1, large: 1.125, 'extra-large': 1.25 } as const;
 export const fontFamilies = ['system', 'wide', 'serif'] as const;
@@ -55,9 +55,9 @@ export function useAppearance() {
     }
   }, [appearance]);
 
-  function updateAppearance(change: Partial<Appearance>) {
+  const updateAppearance = useCallback((change: Partial<Appearance>) => {
     setAppearance((previous) => ({ ...previous, ...change }));
-  }
+  }, []);
 
   return { appearance, updateAppearance };
 }

@@ -24,6 +24,12 @@ function expectNotificationIsolation(changes: Record<string, number>) {
     'Workspace',
     'SiteHeader',
     'SettingsPage',
+    'WorkspaceHeader',
+    'ComparisonHero',
+    'ComparisonStats',
+    'FollowingPanel',
+    'FollowingControls',
+    'WorkspaceDialogs',
   ])
     expect(changes[name] ?? 0, name).toBe(0);
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ConnectorError,
@@ -98,9 +98,9 @@ export function useUnfollow({
     setAction(updated);
   }, [action, activity, enabled, quickUnfollowUpdate]);
 
-  function cancelUnfollow() {
+  const cancelUnfollow = useCallback(() => {
     if (action?.phase === 'confirming' && activity.current === action) closeAction(action);
-  }
+  }, [action, activity, closeAction]);
 
   const requestUnfollow = useCallback(
     async (current: UnfollowAction) => {
@@ -181,10 +181,10 @@ export function useUnfollow({
     [account, activity, connector, enabled],
   );
 
-  function confirmUnfollow() {
+  const confirmUnfollow = useCallback(() => {
     if (enabled && action?.phase === 'confirming' && activity.current === action)
       return requestUnfollow(action);
-  }
+  }, [enabled, action, activity, requestUnfollow]);
 
   const removing = action?.phase === 'removing' ? action : null;
   const finishUnfollow = useCallback(() => {
@@ -194,13 +194,19 @@ export function useUnfollow({
     closeAction(removing);
   }, [removing, activity, closeAction, removeSubscription]);
 
+  const confirmation = useMemo(
+    () =>
+      action && {
+        account: action.account,
+        user: action.user,
+        quick: action.quick,
+        open: enabled && action.phase === 'confirming',
+      },
+    [action, enabled],
+  );
+
   return {
-    confirmation: action && {
-      account: action.account,
-      user: action.user,
-      quick: action.quick,
-      open: enabled && action.phase === 'confirming',
-    },
+    confirmation,
     unfollowingId:
       action?.phase === 'checking-preference' ||
       action?.phase === 'requesting' ||
